@@ -1,0 +1,533 @@
+### ============================================================
+### Akka Partner Portal - API Test Suite
+### Use with IntelliJ HTTP Client or VS Code REST Client
+### ============================================================
+
+@baseUrl = http://localhost:9000
+
+### ============================================================
+### PARTNERS
+### ============================================================
+
+### Create Partner - Consulting
+POST {{baseUrl}}/partners/
+Content-Type: application/json
+
+{
+  "companyName": "Acme Consulting",
+  "accountOwner": "Jane Doe",
+  "companyAddress": "123 Main St, Sydney, AU",
+  "website": "https://acme-consulting.com",
+  "partnerType": "CONSULTING",
+  "region": "APAC-South"
+}
+
+> {% client.global.set("partnerId1", response.body.partnerId); %}
+
+### Create Partner - ISV
+POST {{baseUrl}}/partners/
+Content-Type: application/json
+
+{
+  "companyName": "TechVentures ISV",
+  "accountOwner": "Bob Chen",
+  "companyAddress": "456 Innovation Blvd, San Francisco, US",
+  "website": "https://techventures.io",
+  "partnerType": "ISV",
+  "region": "Americas-West"
+}
+
+> {% client.global.set("partnerId2", response.body.partnerId); %}
+
+### Create Partner - Reseller
+POST {{baseUrl}}/partners/
+Content-Type: application/json
+
+{
+  "companyName": "Global Reseller Corp",
+  "accountOwner": "Maria Garcia",
+  "companyAddress": "789 Commerce Ave, London, UK",
+  "website": "https://globalreseller.co.uk",
+  "partnerType": "RESELLER",
+  "region": "EMEA"
+}
+
+### Get Partner
+GET {{baseUrl}}/partners/{{partnerId1}}
+
+### Update Partner
+PUT {{baseUrl}}/partners/{{partnerId1}}
+Content-Type: application/json
+
+{
+  "companyName": "Acme Consulting Updated",
+  "accountOwner": "Jane Doe",
+  "companyAddress": "456 New St, Sydney, AU",
+  "website": "https://acme-consulting.com",
+  "region": "APAC-South"
+}
+
+### Change Compliance Status
+PUT {{baseUrl}}/partners/{{partnerId1}}/compliance-status
+Content-Type: application/json
+
+{
+  "status": "EXPIRED"
+}
+
+### Change Allbound Status
+PUT {{baseUrl}}/partners/{{partnerId1}}/allbound-status
+Content-Type: application/json
+
+{
+  "status": "INACTIVE"
+}
+
+### Change Active Status
+PUT {{baseUrl}}/partners/{{partnerId1}}/active-status
+Content-Type: application/json
+
+{
+  "active": false
+}
+
+### Add User - Engineer
+POST {{baseUrl}}/partners/{{partnerId1}}/users
+Content-Type: application/json
+
+{
+  "name": "John Smith",
+  "email": "john@acme.com",
+  "role": "ENGINEER"
+}
+
+### Add User - Seller
+POST {{baseUrl}}/partners/{{partnerId1}}/users
+Content-Type: application/json
+
+{
+  "name": "Sarah Lee",
+  "email": "sarah@acme.com",
+  "role": "SELLER"
+}
+
+### Remove User
+DELETE {{baseUrl}}/partners/{{partnerId1}}/users/sarah@acme.com
+
+### List All Partners
+GET {{baseUrl}}/partners/
+
+### Filter Partners by Region
+GET {{baseUrl}}/partners/?region=APAC-South
+
+### Filter Partners by Type
+GET {{baseUrl}}/partners/?type=CONSULTING
+
+### Filter Partners by Compliance Status
+GET {{baseUrl}}/partners/?compliance=COMPLIANT
+
+### Filter Partners by Active Status
+GET {{baseUrl}}/partners/?active=true
+
+### ============================================================
+### DEALS
+### ============================================================
+
+### Register Deal 1
+POST {{baseUrl}}/deals/
+Content-Type: application/json
+
+{
+  "dealName": "BigCorp - Cloud Migration - Acme",
+  "partnerId": "{{partnerId1}}",
+  "customerName": "BigCorp",
+  "projectName": "Cloud Migration",
+  "estimatedValue": 50000000,
+  "closeDate": "2026-09-30",
+  "registrationType": "New Business",
+  "partnerContact": "John Smith",
+  "group": "Enterprise",
+  "notes": "Initial discovery completed"
+}
+
+> {% client.global.set("dealId1", response.body.dealId); %}
+
+### Register Deal 2
+POST {{baseUrl}}/deals/
+Content-Type: application/json
+
+{
+  "dealName": "MedTech - Agentic AI - Acme",
+  "partnerId": "{{partnerId1}}",
+  "customerName": "MedTech Inc",
+  "projectName": "Agentic AI Platform",
+  "estimatedValue": 25000000,
+  "closeDate": "2026-12-31",
+  "registrationType": "New Business",
+  "partnerContact": "John Smith",
+  "group": "Healthcare",
+  "notes": "POC in progress"
+}
+
+> {% client.global.set("dealId2", response.body.dealId); %}
+
+### Test Exclusivity Conflict (same customer+project, different partner)
+POST {{baseUrl}}/deals/
+Content-Type: application/json
+
+{
+  "dealName": "BigCorp - Cloud Migration - TechVentures",
+  "partnerId": "{{partnerId2}}",
+  "customerName": "BigCorp",
+  "projectName": "Cloud Migration",
+  "estimatedValue": 30000000,
+  "closeDate": "2026-12-31",
+  "registrationType": "New Business",
+  "partnerContact": "Bob Chen",
+  "group": "Enterprise",
+  "notes": "Competing deal - should fail with 409"
+}
+
+### Get Deal
+GET {{baseUrl}}/deals/{{dealId1}}
+
+### Advance Deal: Submitted -> Partner Manager Review
+PUT {{baseUrl}}/deals/{{dealId1}}/advance
+Content-Type: application/json
+
+{
+  "toStage": "PARTNER_MANAGER_REVIEW"
+}
+
+### Advance Deal: Partner Manager Review -> Partner Manager Approved
+PUT {{baseUrl}}/deals/{{dealId1}}/advance
+Content-Type: application/json
+
+{
+  "toStage": "PARTNER_MANAGER_APPROVED"
+}
+
+### Advance Deal: Partner Manager Approved -> CRO Review
+PUT {{baseUrl}}/deals/{{dealId1}}/advance
+Content-Type: application/json
+
+{
+  "toStage": "CRO_REVIEW"
+}
+
+### Advance Deal: CRO Review -> Approved
+PUT {{baseUrl}}/deals/{{dealId1}}/advance
+Content-Type: application/json
+
+{
+  "toStage": "APPROVED"
+}
+
+### Close Deal as Won
+PUT {{baseUrl}}/deals/{{dealId1}}/close
+Content-Type: application/json
+
+{
+  "outcome": "WON"
+}
+
+### Test Invalid Transition (should fail with 400)
+PUT {{baseUrl}}/deals/{{dealId2}}/advance
+Content-Type: application/json
+
+{
+  "toStage": "APPROVED"
+}
+
+### List All Deals
+GET {{baseUrl}}/deals/
+
+### List Deals by Partner
+GET {{baseUrl}}/deals/?partnerId={{partnerId1}}
+
+### List Deals by Stage
+GET {{baseUrl}}/deals/?stage=SUBMITTED
+
+### ============================================================
+### CONTENT
+### ============================================================
+
+### Create Content - PDF (Featured)
+POST {{baseUrl}}/content/
+Content-Type: application/json
+
+{
+  "title": "Akka Platform Overview",
+  "description": "Comprehensive overview of the Akka platform for architects",
+  "contentType": "PDF",
+  "url": "https://storage.example.com/akka-overview.pdf",
+  "tags": {
+    "type": "Data Sheet",
+    "audience": "Architect",
+    "useCase": "Platform",
+    "industry": "General",
+    "product": "Akka Platform",
+    "salesStage": "Discovery"
+  },
+  "featured": true
+}
+
+> {% client.global.set("contentId1", response.body.contentId); %}
+
+### Create Content - Slide Deck
+POST {{baseUrl}}/content/
+Content-Type: application/json
+
+{
+  "title": "Agentic AI Pitch Deck",
+  "description": "Sales deck for agentic AI use cases in healthcare",
+  "contentType": "SLIDE_DECK",
+  "url": "https://storage.example.com/agentic-ai.pptx",
+  "tags": {
+    "type": "Training Material",
+    "audience": "Marketing",
+    "useCase": "AI/ML",
+    "industry": "Healthcare",
+    "product": "Akka Agents",
+    "salesStage": "Proposal"
+  },
+  "featured": false
+}
+
+### Create Content - External Link
+POST {{baseUrl}}/content/
+Content-Type: application/json
+
+{
+  "title": "Akka SDK Samples - GitHub",
+  "description": "Official Akka SDK sample projects on GitHub",
+  "contentType": "EXTERNAL_LINK",
+  "url": "https://github.com/akka/akka-sdk/tree/main/samples",
+  "tags": {
+    "type": "Training Material",
+    "audience": "Architect",
+    "useCase": "Platform",
+    "industry": "General",
+    "product": "Akka SDK",
+    "salesStage": "Discovery"
+  },
+  "featured": true
+}
+
+### Create Content - Case Study
+POST {{baseUrl}}/content/
+Content-Type: application/json
+
+{
+  "title": "Financial Services Case Study",
+  "description": "How a major bank deployed event-driven microservices with Akka",
+  "contentType": "PDF",
+  "url": "https://storage.example.com/finserv-case-study.pdf",
+  "tags": {
+    "type": "Case Study",
+    "audience": "Marketing",
+    "useCase": "Event Sourcing",
+    "industry": "Financial Services",
+    "product": "Akka Platform",
+    "salesStage": "Proposal"
+  },
+  "featured": false
+}
+
+### Get Content Item
+GET {{baseUrl}}/content/{{contentId1}}
+
+### Update Content Item
+PUT {{baseUrl}}/content/{{contentId1}}
+Content-Type: application/json
+
+{
+  "title": "Akka Platform Overview (Updated)",
+  "description": "Updated comprehensive overview of the Akka platform",
+  "contentType": "PDF",
+  "url": "https://storage.example.com/akka-overview-v2.pdf",
+  "tags": {
+    "type": "Data Sheet",
+    "audience": "Architect",
+    "useCase": "Platform",
+    "industry": "General",
+    "product": "Akka Platform",
+    "salesStage": "Discovery"
+  },
+  "featured": true
+}
+
+### List All Content
+GET {{baseUrl}}/content/
+
+### Filter by Audience
+GET {{baseUrl}}/content/?audience=Architect
+
+### Filter by Industry
+GET {{baseUrl}}/content/?industry=Healthcare
+
+### Filter by Sales Stage
+GET {{baseUrl}}/content/?salesStage=Proposal
+
+### Filter by Type
+GET {{baseUrl}}/content/?type=Case Study
+
+### Get Featured Content
+GET {{baseUrl}}/content/featured
+
+### Search Content
+GET {{baseUrl}}/content/search?q=Agentic
+
+### Search Content - Platform
+GET {{baseUrl}}/content/search?q=platform
+
+### Delete Content
+# DELETE {{baseUrl}}/content/{{contentId1}}
+
+### ============================================================
+### QUICK LINKS
+### ============================================================
+
+### Create Quick Link 1
+POST {{baseUrl}}/quick-links/
+Content-Type: application/json
+
+{
+  "title": "Deal Registration",
+  "url": "/deals/register",
+  "displayOrder": 1
+}
+
+> {% client.global.set("linkId1", response.body.linkId); %}
+
+### Create Quick Link 2
+POST {{baseUrl}}/quick-links/
+Content-Type: application/json
+
+{
+  "title": "Akka Platform Documentation",
+  "url": "https://doc.akka.io",
+  "displayOrder": 2
+}
+
+### Create Quick Link 3
+POST {{baseUrl}}/quick-links/
+Content-Type: application/json
+
+{
+  "title": "Akka Trust Center",
+  "url": "https://trust.akka.io",
+  "displayOrder": 3
+}
+
+### Create Quick Link 4
+POST {{baseUrl}}/quick-links/
+Content-Type: application/json
+
+{
+  "title": "SDK Certification",
+  "url": "/certification",
+  "displayOrder": 4
+}
+
+### List Active Quick Links
+GET {{baseUrl}}/quick-links/
+
+### Update Quick Link
+PUT {{baseUrl}}/quick-links/{{linkId1}}
+Content-Type: application/json
+
+{
+  "title": "Register a Deal",
+  "url": "/deals/register",
+  "displayOrder": 1,
+  "active": true
+}
+
+### Deactivate Quick Link
+PUT {{baseUrl}}/quick-links/{{linkId1}}
+Content-Type: application/json
+
+{
+  "title": "Register a Deal",
+  "url": "/deals/register",
+  "displayOrder": 1,
+  "active": false
+}
+
+### Delete Quick Link
+# DELETE {{baseUrl}}/quick-links/{{linkId1}}
+
+### ============================================================
+### DASHBOARD
+### ============================================================
+
+### Partner Dashboard
+GET {{baseUrl}}/dashboard/partner/{{partnerId1}}
+
+### Admin Dashboard
+GET {{baseUrl}}/dashboard/admin
+
+### ============================================================
+### FILE UPLOAD
+### ============================================================
+
+### Upload a file (use curl for binary uploads):
+###   curl -X POST http://localhost:9000/files/upload/my-document.pdf \
+###     --data-binary @/path/to/file.pdf \
+###     -H "Content-Type: application/pdf"
+###
+### Response: {"fileId":"uuid","fileName":"my-document.pdf","url":"/files/uuid.pdf","size":12345}
+###
+### Then use the returned URL when creating content:
+###   POST /content/ with "url": "/files/uuid.pdf"
+
+### Download an uploaded file
+# GET {{baseUrl}}/files/{fileId}.pdf
+
+### ============================================================
+### IMPERSONATION (set header to test)
+### ============================================================
+
+### Dashboard with Impersonation
+GET {{baseUrl}}/dashboard/partner/me
+X-Impersonate-Partner-Id: {{partnerId1}}
+
+### Deal Registration Blocked During Impersonation (should return 403)
+POST {{baseUrl}}/deals/
+Content-Type: application/json
+X-Impersonate-Partner-Id: {{partnerId1}}
+
+{
+  "dealName": "Impersonated Deal",
+  "partnerId": "{{partnerId1}}",
+  "customerName": "TestCorp",
+  "projectName": "TestProject",
+  "estimatedValue": 100000,
+  "closeDate": "2026-12-31",
+  "registrationType": "New",
+  "partnerContact": "Admin",
+  "group": "Test",
+  "notes": "Should be blocked"
+}
+
+### Content Creation Blocked During Impersonation (should return 403)
+POST {{baseUrl}}/content/
+Content-Type: application/json
+X-Impersonate-Partner-Id: {{partnerId1}}
+
+{
+  "title": "Impersonated Content",
+  "description": "Should be blocked",
+  "contentType": "PDF",
+  "url": "https://example.com/blocked.pdf",
+  "tags": {
+    "type": "Test",
+    "audience": "Test",
+    "useCase": "Test",
+    "industry": "Test",
+    "product": "Test",
+    "salesStage": "Test"
+  },
+  "featured": false
+}

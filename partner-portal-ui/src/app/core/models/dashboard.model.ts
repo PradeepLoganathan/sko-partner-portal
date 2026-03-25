@@ -1,5 +1,4 @@
 import { ComplianceStatus } from './enums';
-import { Deal } from './deal.model';
 
 export interface PartnerDashboard {
   partner: {
@@ -32,5 +31,4 @@ export interface AdminDashboard {
     averageDealSize: number;
     totalValue: number;
   };
-  recentDeals: Deal[];
 }

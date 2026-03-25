@@ -83,11 +83,11 @@ public class ContentEndpoint extends AbstractHttpEndpoint {
                 .invoke();
         var updated = new ContentItem(
                 contentId,
-                request.title(),
-                request.description(),
-                ContentType.valueOf(request.contentType()),
-                request.url(),
-                request.tags(),
+                request.title() != null ? request.title() : existing.title(),
+                request.description() != null ? request.description() : existing.description(),
+                request.contentType() != null ? ContentType.valueOf(request.contentType()) : existing.contentType(),
+                request.url() != null ? request.url() : existing.url(),
+                request.tags() != null ? request.tags() : existing.tags(),
                 request.featured(),
                 existing.dateCreated());
         componentClient.forKeyValueEntity(contentId)

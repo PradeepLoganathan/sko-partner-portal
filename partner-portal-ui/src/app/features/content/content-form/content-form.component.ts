@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContentService } from '../../../core/services/content.service';
+import { FileUploadService, UploadResponse } from '../../../core/services/file-upload.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { CreateContentRequest, UpdateContentRequest } from '../../../core/models/content.model';
 import { ContentType } from '../../../core/models/enums';
@@ -55,7 +56,8 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
               <div class="form-group">
                 <label class="form-label">Content Type *</label>
                 <select class="form-select" formControlName="contentType"
-                        [class.error]="isInvalid('contentType')">
+                        [class.error]="isInvalid('contentType')"
+                        (change)="onContentTypeChange()">
                   <option value="">Select type...</option>
                   <option value="PDF">PDF</option>
                   <option value="SLIDE_DECK">Slide Deck</option>
@@ -65,47 +67,88 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
                   <span class="form-error">Content type is required</span>
                 }
               </div>
-              <div class="form-group">
-                <label class="form-label">URL *</label>
-                <input class="form-input" formControlName="url"
-                       placeholder="https://..."
-                       [class.error]="isInvalid('url')">
-                @if (isInvalid('url')) {
-                  <span class="form-error">A valid URL is required</span>
-                }
-              </div>
+
+              <!-- File Upload (for PDF / SLIDE_DECK) -->
+              @if (isFileType()) {
+                <div class="form-group">
+                  <label class="form-label">Upload File *</label>
+                  <div class="file-upload-area">
+                    <input type="file" class="file-input"
+                           [accept]="acceptedFileTypes()"
+                           (change)="onFileSelected($event)"
+                           #fileInput>
+                    @if (!uploadedFileName() && !form.get('url')?.value) {
+                      <button type="button" class="btn btn--secondary" (click)="fileInput.click()">
+                        Choose File
+                      </button>
+                      <span class="form-hint">Max 8MB. Accepted: {{ acceptedFileTypes() }}</span>
+                    } @else if (uploading()) {
+                      <div class="upload-progress">
+                        <div class="upload-progress__spinner"></div>
+                        <span class="text-sm text-secondary">Uploading...</span>
+                      </div>
+                    } @else {
+                      <div class="file-uploaded">
+                        <span class="file-uploaded__name">{{ uploadedFileName() || 'Previously uploaded file' }}</span>
+                        <button type="button" class="btn btn--ghost btn--sm" (click)="clearFile(fileInput)">Change</button>
+                      </div>
+                    }
+                  </div>
+                  @if (uploadError()) {
+                    <span class="form-error">{{ uploadError() }}</span>
+                  }
+                  <!-- Hidden URL field auto-filled by upload -->
+                  <input type="hidden" formControlName="url">
+                </div>
+              } @else {
+                <!-- URL Input (for EXTERNAL_LINK) -->
+                <div class="form-group">
+                  <label class="form-label">URL *</label>
+                  <input class="form-input" formControlName="url"
+                         placeholder="https://..."
+                         [class.error]="isInvalid('url')">
+                  @if (isInvalid('url')) {
+                    <span class="form-error">A valid URL is required</span>
+                  }
+                </div>
+              }
             </div>
           </div>
 
           <!-- Tags -->
-          <div class="card form-section" formGroupName="tags">
+          <div class="card form-section">
             <h2 class="form-section__title">Tags &amp; Classification</h2>
             <div class="form-grid">
               <div class="form-group">
                 <label class="form-label">Type</label>
-                <select class="form-select" formControlName="type">
+                <select class="form-select" formControlName="tagType">
                   <option value="">Select...</option>
+                  <option value="Data Sheet">Data Sheet</option>
+                  <option value="Training Material">Training Material</option>
+                  <option value="Case Study">Case Study</option>
                   <option value="Technical">Technical</option>
                   <option value="Marketing">Marketing</option>
                   <option value="Sales">Sales</option>
-                  <option value="Training">Training</option>
-                  <option value="Case Study">Case Study</option>
                 </select>
               </div>
               <div class="form-group">
                 <label class="form-label">Audience</label>
-                <select class="form-select" formControlName="audience">
+                <select class="form-select" formControlName="tagAudience">
                   <option value="">Select...</option>
+                  <option value="Architect">Architect</option>
                   <option value="Technical">Technical</option>
                   <option value="Business">Business</option>
                   <option value="Executive">Executive</option>
+                  <option value="Marketing">Marketing</option>
                   <option value="Sales">Sales</option>
                 </select>
               </div>
               <div class="form-group">
                 <label class="form-label">Use Case</label>
-                <select class="form-select" formControlName="useCase">
+                <select class="form-select" formControlName="tagUseCase">
                   <option value="">Select...</option>
+                  <option value="Platform">Platform</option>
+                  <option value="AI/ML">AI/ML</option>
                   <option value="Migration">Migration</option>
                   <option value="Modernization">Modernization</option>
                   <option value="Greenfield">Greenfield</option>
@@ -114,8 +157,9 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
               </div>
               <div class="form-group">
                 <label class="form-label">Industry</label>
-                <select class="form-select" formControlName="industry">
+                <select class="form-select" formControlName="tagIndustry">
                   <option value="">Select...</option>
+                  <option value="General">General</option>
                   <option value="Finance">Finance</option>
                   <option value="Healthcare">Healthcare</option>
                   <option value="Retail">Retail</option>
@@ -125,16 +169,17 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
               </div>
               <div class="form-group">
                 <label class="form-label">Product</label>
-                <select class="form-select" formControlName="product">
+                <select class="form-select" formControlName="tagProduct">
                   <option value="">Select...</option>
                   <option value="Akka Platform">Akka Platform</option>
+                  <option value="Akka Agents">Akka Agents</option>
                   <option value="Akka Serverless">Akka Serverless</option>
                   <option value="Akka Cloud">Akka Cloud</option>
                 </select>
               </div>
               <div class="form-group">
                 <label class="form-label">Sales Stage</label>
-                <select class="form-select" formControlName="salesStage">
+                <select class="form-select" formControlName="tagSalesStage">
                   <option value="">Select...</option>
                   <option value="Discovery">Discovery</option>
                   <option value="Evaluation">Evaluation</option>
@@ -159,7 +204,8 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
           <!-- Actions -->
           <div class="form-actions">
             <a routerLink="/content" class="btn btn--secondary">Cancel</a>
-            <button type="submit" class="btn btn--primary btn--lg" [disabled]="submitting()">
+            <button type="submit" class="btn btn--primary btn--lg"
+                    [disabled]="submitting() || uploading()">
               {{ submitting() ? 'Saving...' : (isEditMode ? 'Update Resource' : 'Create Resource') }}
             </button>
           </div>
@@ -218,6 +264,59 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
       }
     }
 
+    .file-upload-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .file-uploaded {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(63, 185, 80, 0.08);
+      border: 1px solid var(--color-green-muted);
+      border-radius: var(--radius-md);
+    }
+
+    .file-uploaded__name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-green);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .upload-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .upload-progress__spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--color-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     .error-banner {
       padding: 12px 16px;
       background: rgba(248, 81, 73, 0.12);
@@ -243,9 +342,12 @@ export class ContentFormComponent implements OnInit {
   form: FormGroup;
   isEditMode = false;
   submitting = signal(false);
+  uploading = signal(false);
   loadingExisting = signal(false);
   errorMessage = signal('');
   successMessage = signal('');
+  uploadError = signal('');
+  uploadedFileName = signal('');
 
   private contentId = '';
 
@@ -253,6 +355,7 @@ export class ContentFormComponent implements OnInit {
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private contentService: ContentService,
+    private fileUploadService: FileUploadService,
     private auth: AuthService,
     private router: Router
   ) {
@@ -260,15 +363,13 @@ export class ContentFormComponent implements OnInit {
       title: ['', Validators.required],
       description: ['', Validators.required],
       contentType: ['', Validators.required],
-      url: ['', [Validators.required, Validators.pattern(/^https?:\/\/.+/)]],
-      tags: this.fb.group({
-        type: [''],
-        audience: [''],
-        useCase: [''],
-        industry: [''],
-        product: [''],
-        salesStage: ['']
-      }),
+      url: ['', Validators.required],
+      tagType: [''],
+      tagAudience: [''],
+      tagUseCase: [''],
+      tagIndustry: [''],
+      tagProduct: [''],
+      tagSalesStage: [''],
       featured: [false]
     });
   }
@@ -290,16 +391,17 @@ export class ContentFormComponent implements OnInit {
           description: item.description,
           contentType: item.contentType,
           url: item.url,
-          tags: {
-            type: item.tags.type || '',
-            audience: item.tags.audience || '',
-            useCase: item.tags.useCase || '',
-            industry: item.tags.industry || '',
-            product: item.tags.product || '',
-            salesStage: item.tags.salesStage || ''
-          },
+          tagType: item.tagType || '',
+          tagAudience: item.tagAudience || '',
+          tagUseCase: item.tagUseCase || '',
+          tagIndustry: item.tagIndustry || '',
+          tagProduct: item.tagProduct || '',
+          tagSalesStage: item.tagSalesStage || '',
           featured: item.featured
         });
+        if (item.contentType !== ContentType.EXTERNAL_LINK && item.url) {
+          this.uploadedFileName.set(item.url.split('/').pop() || 'Uploaded file');
+        }
         this.loadingExisting.set(false);
       },
       error: () => {
@@ -307,6 +409,66 @@ export class ContentFormComponent implements OnInit {
         this.loadingExisting.set(false);
       }
     });
+  }
+
+  isFileType(): boolean {
+    const ct = this.form.get('contentType')?.value;
+    return ct === ContentType.PDF || ct === ContentType.SLIDE_DECK;
+  }
+
+  onContentTypeChange(): void {
+    const ct = this.form.get('contentType')?.value;
+    // Clear URL when switching between file and link types
+    if (ct === ContentType.EXTERNAL_LINK) {
+      this.form.get('url')?.setValue('');
+      this.uploadedFileName.set('');
+      this.uploadError.set('');
+    } else {
+      this.form.get('url')?.setValue('');
+      this.uploadedFileName.set('');
+    }
+  }
+
+  acceptedFileTypes(): string {
+    const ct = this.form.get('contentType')?.value;
+    if (ct === ContentType.PDF) return '.pdf';
+    if (ct === ContentType.SLIDE_DECK) return '.pptx,.ppt';
+    return '.pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg,.gif,.svg';
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    // Validate size (8MB)
+    if (file.size > 8 * 1024 * 1024) {
+      this.uploadError.set('File too large. Maximum size is 8MB.');
+      return;
+    }
+
+    this.uploading.set(true);
+    this.uploadError.set('');
+    this.uploadedFileName.set('');
+
+    this.fileUploadService.upload(file).subscribe({
+      next: (res: UploadResponse) => {
+        this.form.get('url')?.setValue(res.url);
+        this.uploadedFileName.set(res.fileName);
+        this.uploading.set(false);
+      },
+      error: (err) => {
+        this.uploading.set(false);
+        this.uploadError.set(err.error?.error || 'Upload failed. Please try again.');
+      }
+    });
+  }
+
+  clearFile(fileInput: HTMLInputElement): void {
+    fileInput.value = '';
+    this.form.get('url')?.setValue('');
+    this.uploadedFileName.set('');
+    this.uploadError.set('');
   }
 
   isInvalid(field: string): boolean {
@@ -330,7 +492,12 @@ export class ContentFormComponent implements OnInit {
         description: formValue.description,
         contentType: formValue.contentType as ContentType,
         url: formValue.url,
-        tags: formValue.tags,
+        tagType: formValue.tagType,
+        tagAudience: formValue.tagAudience,
+        tagUseCase: formValue.tagUseCase,
+        tagIndustry: formValue.tagIndustry,
+        tagProduct: formValue.tagProduct,
+        tagSalesStage: formValue.tagSalesStage,
         featured: formValue.featured
       };
 
@@ -350,7 +517,12 @@ export class ContentFormComponent implements OnInit {
         description: formValue.description,
         contentType: formValue.contentType as ContentType,
         url: formValue.url,
-        tags: formValue.tags,
+        tagType: formValue.tagType,
+        tagAudience: formValue.tagAudience,
+        tagUseCase: formValue.tagUseCase,
+        tagIndustry: formValue.tagIndustry,
+        tagProduct: formValue.tagProduct,
+        tagSalesStage: formValue.tagSalesStage,
         featured: formValue.featured
       };
 

@@ -25,30 +25,30 @@ const STORAGE_KEY = 'pp_auth_user';
 
 export const DEMO_PERSONAS: DemoPersona[] = [
   {
-    username: 'engineer@acme.com',
-    displayName: 'Alex Engineer',
+    username: 'francis@acme.com',
+    displayName: 'Francis',
     role: AuthRole.PARTNER_USER,
-    partnerId: 'demo-partner-acme',
+    partnerId: 'a6a5ffb9-d29e-4c5d-bcee-d0832d04e187',
     userRole: 'engineer',
     description: 'Partner Engineer at Acme Consulting'
   },
   {
-    username: 'seller@acme.com',
-    displayName: 'Sarah Seller',
+    username: 'krishna@acme.com',
+    displayName: 'Krishna Chaitanya',
     role: AuthRole.PARTNER_USER,
-    partnerId: 'demo-partner-acme',
+    partnerId: 'a6a5ffb9-d29e-4c5d-bcee-d0832d04e187',
     userRole: 'seller',
     description: 'Partner Seller at Acme Consulting'
   },
   {
-    username: 'manager@akka.io',
-    displayName: 'Morgan Manager',
+    username: 'ashley@akka.io',
+    displayName: 'Ashley Crow',
     role: AuthRole.MANAGER,
     description: 'Akka Partner Manager'
   },
   {
-    username: 'cro@akka.io',
-    displayName: 'Casey CRO',
+    username: 'ken@akka.io',
+    displayName: 'Ken Hoffman',
     role: AuthRole.CRO,
     description: 'Akka Chief Revenue Officer'
   }

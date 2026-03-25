@@ -1,21 +1,17 @@
 import { ContentType } from './enums';
 
-export interface ContentTags {
-  type: string;
-  audience: string;
-  useCase: string;
-  industry: string;
-  product: string;
-  salesStage: string;
-}
-
 export interface ContentItem {
   contentId: string;
   title: string;
   description: string;
   contentType: ContentType;
   url: string;
-  tags: ContentTags;
+  tagType: string;
+  tagAudience: string;
+  tagUseCase: string;
+  tagIndustry: string;
+  tagProduct: string;
+  tagSalesStage: string;
   featured: boolean;
   dateCreated: string;
 }
@@ -25,7 +21,12 @@ export interface CreateContentRequest {
   description: string;
   contentType: ContentType;
   url: string;
-  tags: ContentTags;
+  tagType: string;
+  tagAudience: string;
+  tagUseCase: string;
+  tagIndustry: string;
+  tagProduct: string;
+  tagSalesStage: string;
   featured: boolean;
 }
 
@@ -34,7 +35,12 @@ export interface UpdateContentRequest {
   description: string;
   contentType: ContentType;
   url: string;
-  tags: ContentTags;
+  tagType: string;
+  tagAudience: string;
+  tagUseCase: string;
+  tagIndustry: string;
+  tagProduct: string;
+  tagSalesStage: string;
   featured: boolean;
 }
 

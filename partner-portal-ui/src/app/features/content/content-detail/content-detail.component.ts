@@ -82,27 +82,27 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
             <div class="detail-list">
               <div class="detail-item">
                 <span class="detail-label">Type</span>
-                <span>{{ item()!.tags.type || '-' }}</span>
+                <span>{{ item()!.tagType || '-' }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">Audience</span>
-                <span>{{ item()!.tags.audience || '-' }}</span>
+                <span>{{ item()!.tagAudience || '-' }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">Use Case</span>
-                <span>{{ item()!.tags.useCase || '-' }}</span>
+                <span>{{ item()!.tagUseCase || '-' }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">Industry</span>
-                <span>{{ item()!.tags.industry || '-' }}</span>
+                <span>{{ item()!.tagIndustry || '-' }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">Product</span>
-                <span>{{ item()!.tags.product || '-' }}</span>
+                <span>{{ item()!.tagProduct || '-' }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">Sales Stage</span>
-                <span>{{ item()!.tags.salesStage || '-' }}</span>
+                <span>{{ item()!.tagSalesStage || '-' }}</span>
               </div>
             </div>
           </div>

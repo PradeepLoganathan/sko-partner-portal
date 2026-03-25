@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SlicePipe } from '@angular/common';
 import { ContentService } from '../../../core/services/content.service';
@@ -125,14 +125,14 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
                 <h3 class="content-card__title">{{ item.title }}</h3>
                 <p class="content-card__desc">{{ item.description | slice:0:120 }}{{ item.description.length > 120 ? '...' : '' }}</p>
                 <div class="content-card__tags">
-                  @if (item.tags.type) {
-                    <span class="tag">{{ item.tags.type }}</span>
+                  @if (item.tagType) {
+                    <span class="tag">{{ item.tagType }}</span>
                   }
-                  @if (item.tags.audience) {
-                    <span class="tag">{{ item.tags.audience }}</span>
+                  @if (item.tagAudience) {
+                    <span class="tag">{{ item.tagAudience }}</span>
                   }
-                  @if (item.tags.product) {
-                    <span class="tag">{{ item.tags.product }}</span>
+                  @if (item.tagProduct) {
+                    <span class="tag">{{ item.tagProduct }}</span>
                   }
                 </div>
                 @if (item.contentType === 'EXTERNAL_LINK') {
@@ -184,14 +184,14 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
                 <h3 class="content-card__title">{{ item.title }}</h3>
                 <p class="content-card__desc">{{ item.description | slice:0:120 }}{{ item.description.length > 120 ? '...' : '' }}</p>
                 <div class="content-card__tags">
-                  @if (item.tags.type) {
-                    <span class="tag">{{ item.tags.type }}</span>
+                  @if (item.tagType) {
+                    <span class="tag">{{ item.tagType }}</span>
                   }
-                  @if (item.tags.audience) {
-                    <span class="tag">{{ item.tags.audience }}</span>
+                  @if (item.tagAudience) {
+                    <span class="tag">{{ item.tagAudience }}</span>
                   }
-                  @if (item.tags.product) {
-                    <span class="tag">{{ item.tags.product }}</span>
+                  @if (item.tagProduct) {
+                    <span class="tag">{{ item.tagProduct }}</span>
                   }
                 </div>
                 @if (item.contentType === 'EXTERNAL_LINK') {
@@ -326,12 +326,16 @@ export class ContentLibraryComponent implements OnInit {
   constructor(
     private contentService: ContentService,
     public auth: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
-    this.loadFeatured();
-    this.loadContent();
+    // Reload data every time this route is navigated to
+    this.route.url.subscribe(() => {
+      this.loadFeatured();
+      this.loadContent();
+    });
   }
 
   loadFeatured(): void {

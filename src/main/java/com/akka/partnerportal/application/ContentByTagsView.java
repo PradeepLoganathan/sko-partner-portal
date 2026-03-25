@@ -35,18 +35,19 @@ public class ContentByTagsView extends View {
     public static class ContentByTagsUpdater extends TableUpdater<ContentEntry> {
 
         public Effect<ContentEntry> onUpdate(ContentItem item) {
+            var tags = item.tags();
             return effects().updateRow(new ContentEntry(
                     item.contentId(),
                     item.title(),
-                    item.description(),
-                    item.contentType().name(),
+                    item.description() != null ? item.description() : "",
+                    item.contentType() != null ? item.contentType().name() : "",
                     item.url(),
-                    item.tags() != null ? item.tags().type() : null,
-                    item.tags() != null ? item.tags().audience() : null,
-                    item.tags() != null ? item.tags().useCase() : null,
-                    item.tags() != null ? item.tags().industry() : null,
-                    item.tags() != null ? item.tags().product() : null,
-                    item.tags() != null ? item.tags().salesStage() : null,
+                    tags != null && tags.type() != null ? tags.type() : "",
+                    tags != null && tags.audience() != null ? tags.audience() : "",
+                    tags != null && tags.useCase() != null ? tags.useCase() : "",
+                    tags != null && tags.industry() != null ? tags.industry() : "",
+                    tags != null && tags.product() != null ? tags.product() : "",
+                    tags != null && tags.salesStage() != null ? tags.salesStage() : "",
                     item.featured(),
                     item.dateCreated()));
         }

@@ -1,15 +1,13 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { DashboardService } from '../../../core/services/dashboard.service';
 import { AdminDashboard } from '../../../core/models/dashboard.model';
-import { Deal } from '../../../core/models/deal.model';
-import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { MetricCardComponent } from '../../../shared/components/metric-card/metric-card.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [StatusBadgeComponent, MetricCardComponent, LoadingSpinnerComponent],
+  imports: [MetricCardComponent, LoadingSpinnerComponent],
   template: `
     <div class="page-content animate-fade-in">
       <div class="page-header">
@@ -39,42 +37,10 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
           <app-metric-card label="Total Value" [value]="dashboard()!.dealMetrics.totalValue" color="amber" [isCurrency]="true" />
         </div>
 
-        <!-- Recent Deals Table -->
-        <h3 class="section-title mb-3">Recent Deals</h3>
-        @if (dashboard()!.recentDeals.length === 0) {
-          <div class="empty-state">
-            <div class="empty-state__title">No recent deals</div>
-            <div class="empty-state__description">Deals will appear here once they are registered.</div>
-          </div>
-        } @else {
-          <div class="card p-0">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Deal Name</th>
-                  <th>Customer</th>
-                  <th>Value</th>
-                  <th>Stage</th>
-                  <th>Submitted</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (deal of dashboard()!.recentDeals; track deal.dealId) {
-                  <tr>
-                    <td class="font-medium">{{ deal.dealName }}</td>
-                    <td>{{ deal.customerName }}</td>
-                    <td class="text-right">{{ formatCurrency(deal.estimatedValue) }}</td>
-                    <td><app-status-badge [status]="deal.stage" /></td>
-                    <td class="text-muted text-sm">{{ formatDate(deal.submissionDate) }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <div class="table-footer text-sm text-muted mt-2">
-            Showing {{ dashboard()!.recentDeals.length }} recent deals
-          </div>
-        }
+        <!-- Quick link to full pipeline -->
+        <div class="mt-4">
+          <a href="/deals" class="btn btn--secondary">View Full Pipeline &rarr;</a>
+        </div>
       }
     </div>
   `,
