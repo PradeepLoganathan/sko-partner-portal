@@ -1,0 +1,26 @@
+{
+  "agents_md": {
+    "etag": "\"659f-64d744e690543\"",
+    "last_modified": "Fri, 20 Mar 2026 13:03:07 GMT",
+    "downloaded_at": "2026-03-25T20:17:07Z",
+    "source_url": "https://doc.akka.io/_attachments/AGENTS.md"
+  },
+  "claude_md": {
+    "etag": "\"1299-64d744e690543\"",
+    "last_modified": "Fri, 20 Mar 2026 13:03:07 GMT",
+    "downloaded_at": "2026-03-25T20:17:07Z",
+    "source_url": "https://doc.akka.io/_attachments/CLAUDE.md"
+  },
+  "context": {
+    "etag": "\"e7ef1-64d746b140c8b\"",
+    "last_modified": "Fri, 20 Mar 2026 13:11:08 GMT",
+    "downloaded_at": "2026-03-25T20:17:07Z",
+    "source_url": "https://doc.akka.io/java/_attachments/akka-docs-md.zip"
+  },
+  "marketplace": {
+    "etag": "1931a6f47a176297b98df4b891665216f80d1609",
+    "last_modified": "",
+    "downloaded_at": "2026-03-25T20:17:08Z",
+    "source_url": "https://github.com/akka/ai-marketplace.git"
+  }
+}

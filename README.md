@@ -1,37 +1,126 @@
-# Template of empty project
+# Akka Partner Portal
 
-To understand the Akka concepts that are the basis for this example, see [Development Process](https://doc.akka.io/concepts/development-process.html) in the documentation.
+A B2B partner portal backend built with Akka SDK, providing partner management, deal registration with 90-day exclusivity enforcement, a tagged content library, and role-based dashboards.
 
-This project contains the skeleton to create an Akka service. To understand more about these components, see [Developing services](https://doc.akka.io/sdk/index.html).
-
-You are supposed to change `empty-service` and the package name `com.example` to your own names.
-
-Use Maven to build your project:
+## Build & Run
 
 ```shell
+# Compile
 mvn compile
-```
 
-To start your service locally, run:
+# Run unit tests
+mvn test
 
-```shell
+# Run all tests (unit + integration)
+mvn verify
+
+# Start locally
 mvn compile exec:java
 ```
 
-You can use the [Akka Console](https://console.akka.io) to create a project and see the status of your service.
+## API Endpoints
 
-Build container image:
+### Partners (`/partners`)
 
 ```shell
+# Create a partner
+curl -X POST http://localhost:9000/partners/ \
+  -H "Content-Type: application/json" \
+  -d '{"companyName":"Acme Consulting","accountOwner":"Jane Doe","companyAddress":"123 Main St","website":"https://acme.com","partnerType":"CONSULTING","region":"APAC-South"}'
+
+# Get partner
+curl http://localhost:9000/partners/{partnerId}
+
+# Update partner
+curl -X PUT http://localhost:9000/partners/{partnerId} \
+  -H "Content-Type: application/json" \
+  -d '{"companyName":"Acme Updated","accountOwner":"Jane","companyAddress":"456 St","website":"https://acme.com","region":"EMEA"}'
+
+# Add user to partner
+curl -X POST http://localhost:9000/partners/{partnerId}/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"John Smith","email":"john@acme.com","role":"ENGINEER"}'
+
+# List/filter partners
+curl "http://localhost:9000/partners/?region=APAC-South"
+curl "http://localhost:9000/partners/?type=CONSULTING"
+```
+
+### Deals (`/deals`)
+
+```shell
+# Register a deal (enforces 90-day exclusivity)
+curl -X POST http://localhost:9000/deals/ \
+  -H "Content-Type: application/json" \
+  -d '{"dealName":"BigCorp - Migration","partnerId":"{partnerId}","customerName":"BigCorp","projectName":"Cloud Migration","estimatedValue":50000000,"closeDate":"2026-09-30","registrationType":"New Business","partnerContact":"John","group":"Enterprise","notes":"Initial discovery"}'
+
+# Advance deal stage
+curl -X PUT http://localhost:9000/deals/{dealId}/advance \
+  -H "Content-Type: application/json" \
+  -d '{"toStage":"PARTNER_MANAGER_REVIEW"}'
+
+# Close deal
+curl -X PUT http://localhost:9000/deals/{dealId}/close \
+  -H "Content-Type: application/json" \
+  -d '{"outcome":"WON"}'
+
+# List deals with metrics
+curl "http://localhost:9000/deals/?partnerId={partnerId}"
+```
+
+**Deal Pipeline**: Submitted -> Partner Manager Review -> Partner Manager Approved -> CRO Review -> Approved -> Won/Lost
+
+### Content (`/content`)
+
+```shell
+# Create content item
+curl -X POST http://localhost:9000/content/ \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Akka Overview","description":"Platform overview","contentType":"PDF","url":"https://storage.example.com/overview.pdf","tags":{"type":"Data Sheet","audience":"Architect","useCase":"Platform","industry":"General","product":"Akka Platform","salesStage":"Discovery"},"featured":true}'
+
+# Browse/filter content
+curl "http://localhost:9000/content/?audience=Architect"
+curl http://localhost:9000/content/featured
+curl "http://localhost:9000/content/search?q=overview"
+```
+
+### Quick Links (`/quick-links`)
+
+```shell
+# Create quick link
+curl -X POST http://localhost:9000/quick-links/ \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Deal Registration","url":"/deals/register","displayOrder":1}'
+
+# List active links
+curl http://localhost:9000/quick-links/
+```
+
+### Dashboard (`/dashboard`)
+
+```shell
+# Partner dashboard
+curl http://localhost:9000/dashboard/partner/{partnerId}
+
+# Admin dashboard
+curl http://localhost:9000/dashboard/admin
+```
+
+## Architecture
+
+| Component | Type | Count |
+|-----------|------|-------|
+| Event Sourced Entities | PartnerEntity, DealEntity | 2 |
+| Key Value Entities | DealExclusivityEntity, ContentItemEntity, QuickLinkEntity | 3 |
+| Views | PartnersByFilter, DealsByPartner, ContentByTags, QuickLinks, AdminDashboard | 5 |
+| HTTP Endpoints | Partner, Deal, Content, QuickLink, Dashboard | 5 |
+
+## Deployment
+
+```shell
+# Build container image
 mvn clean install -DskipTests
+
+# Deploy to Akka platform
+akka service deploy akka-partner-portal akka-partner-portal:tag-name --push
 ```
-
-Install the `akka` CLI as documented in [Install Akka CLI](https://doc.akka.io/reference/cli/index.html).
-
-Deploy the service using the image tag from above `mvn install`:
-
-```shell
-akka service deploy empty-service empty-service:tag-name --push
-```
-
-Refer to [Deploy and manage services](https://doc.akka.io/operations/services/deploy-service.html) for more information.
