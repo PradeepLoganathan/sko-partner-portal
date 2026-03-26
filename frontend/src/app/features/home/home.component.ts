@@ -42,7 +42,7 @@ import { AuthService } from '../../core/services/auth.service';
         <a routerLink="/content" class="card card--interactive action-card">
           <span class="action-card__icon">&#128218;</span>
           <div>
-            <h3>Getting Started with Akka SDK</h3>
+            <h3>Getting Started with Akka Platform</h3>
             <p class="text-sm text-muted">Learn, build, and deploy with the Akka SDK</p>
           </div>
           <span class="action-card__arrow">&rarr;</span>
