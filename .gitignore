@@ -32,3 +32,6 @@ akka-context/
 .git-bak
 
 .github-bak
+
+# Existing system screenshots (may contain sensitive data)
+images-existing-system/
